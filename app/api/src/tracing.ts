@@ -1,7 +1,7 @@
-import { diag, DiagConsoleLogger, DiagLogLevel } from '@opentelemetry/api';
-import { NodeSDK } from '@opentelemetry/sdk-node';
-import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
-import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc';
+import { diag, DiagConsoleLogger, DiagLogLevel } from "@opentelemetry/api";
+import { NodeSDK } from "@opentelemetry/sdk-node";
+import { getNodeAutoInstrumentations } from "@opentelemetry/auto-instrumentations-node";
+import { OTLPTraceExporter } from "@opentelemetry/exporter-trace-otlp-grpc";
 
 diag.setLogger(new DiagConsoleLogger(), DiagLogLevel.ERROR);
 
@@ -12,7 +12,8 @@ export const startTracing = async () => {
     return sdk;
   }
 
-  const endpoint = process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? 'http://otelcol:4317';
+  const endpoint =
+    process.env.OTEL_EXPORTER_OTLP_ENDPOINT ?? "http://otelcol:4317";
 
   sdk = new NodeSDK({
     traceExporter: new OTLPTraceExporter({
@@ -28,14 +29,14 @@ export const startTracing = async () => {
       try {
         await sdk.shutdown();
       } catch (error) {
-        console.error('Error shutting down tracing', error);
+        console.error("Error shutting down tracing", error);
       }
       sdk = undefined;
     }
   };
 
-  process.once('SIGTERM', shutdown);
-  process.once('SIGINT', shutdown);
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 
   return sdk;
 };
