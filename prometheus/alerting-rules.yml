@@ -1,0 +1,38 @@
+groups:
+  - name: system-alerts
+    rules:
+      - alert: HighCpuUsage
+        expr: 100 - (avg by (instance) (rate(node_cpu_seconds_total{mode="idle"}[5m])) * 100) > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'High CPU usage on {{ $labels.instance }}'
+          description: 'CPU utilization has exceeded 80% for more than 5 minutes.'
+
+      - alert: LowDiskSpace
+        expr: (node_filesystem_avail_bytes{fstype!~"tmpfs|aufs|overlay"} / node_filesystem_size_bytes{fstype!~"tmpfs|aufs|overlay"}) * 100 < 15
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Low disk space on {{ $labels.instance }}'
+          description: 'Less than 15% disk space remaining on {{ $labels.instance }} (mount {{ $labels.mountpoint }}).'
+
+      - alert: APIHighLatency
+        expr: histogram_quantile(0.95, sum by (le) (rate(http_request_duration_seconds_bucket[5m]))) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'API p95 latency high'
+          description: 'API 95th percentile latency is above 1s.'
+
+      - alert: BullMQBacklog
+        expr: bullmq_waiting > 100
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'BullMQ waiting jobs backlog'
+          description: 'BullMQ waiting jobs exceeded 100 for 15 minutes.'
