@@ -216,6 +216,7 @@ services:
     env_file: .env
     environment:
       - POSTGRES_USER=n8n
+      # N8N_POSTGRES_PASSWORD must be set in .env or Dokploy environment variables
       - POSTGRES_PASSWORD=${N8N_POSTGRES_PASSWORD}
       - POSTGRES_DB=n8n
     volumes:
